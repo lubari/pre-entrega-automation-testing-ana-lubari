@@ -1,98 +1,156 @@
-# pre-entrega-automation-testing-ana-lubari
+# SauceDemo Automation Testing — Page Object Model (POM)
 
-## Pre Entrega de Proyecto Final
-
-En este proyecto automatizamos pruebas end-to-end (E2E) en la página web [SauceDemo](https://www.saucedemo.com/).
+Suite de pruebas end-to-end (E2E) automatizadas sobre [SauceDemo](https://www.saucedemo.com/) implementada en **Python**, **Selenium WebDriver** y **pytest** siguiendo el patrón de diseño **Page Object Model (POM)**.
 
 ---
-
 
 ## 🎯 Propósito del Proyecto
 
-El objetivo es automatizar los siguientes flujos en la aplicación SauceDemo:
+Automatizar y validar de forma modular y mantenible los principales flujos de SauceDemo:
 
-- Login con credenciales válidas e inválidas
-- Verificación del catálogo de productos
-- Interacción con el carrito de compras (añadir productos y verificar su contenido)
-- Cierre de sesión
-
----
-
-### 🛠️ Tecnologías utilizadas
-
-* **[Python 3](https://www.python.org/)**: Lenguaje de programación principal para el desarrollo de las pruebas automatizadas.
-* **[Selenium WebDriver](https://www.selenium.dev/)**: Herramienta de automatización web para interactuar con la interfaz (clicks, inputs, locators, esperas explícitas con `WebDriverWait`).
-* **[pytest](https://docs.pytest.org/)**: Framework de pruebas para estructurar las aserciones, test cases y fixtures del navegador.
-* **[pytest-html](https://pytest-html.readthedocs.io/)**: Plugin de pytest para la generación automática de reportes de ejecución en formato HTML.
-* **Firefox / GeckoDriver**: Navegador web y driver utilizado para la ejecución de las pruebas (en modo headless).
-* **[SauceDemo](https://www.saucedemo.com/)**: Aplicación web e-commerce de prueba sobre la cual se ejecutaron los flujos automatizados (Login, Catálogo y Carrito).
+- **Autenticación (Login):** usuarios válidos, credenciales inválidas, usuario bloqueado y pruebas parametrizadas.
+- **Catálogo / Inventario:** validación de título, URL, listado de productos, precios y elementos de interfaz (menú, filtro, carrito).
+- **Carrito de compras:** verificación de estado inicial, agregado de productos (primer producto y productos específicos parametrizados) y validación de contenido.
+- **Flujo completo End-to-End (E2E):** login → catálogo → agregado y eliminación de productos en carrito → regreso al catálogo → cierre de sesión.
 
 ---
 
-### ⚙️ Setup e Instalación
+## 🗂️ Estructura del Proyecto
 
-#### 1. Requisitos previos
-Asegúrate de contar con **Python 3** y el navegador **Firefox** en tu sistema operativo:
+```text
+pre-entrega-automation-testing-ana-lubari/
+├── pages/
+│   ├── __init__.py
+│   ├── login_page.py        # Page Object de la pantalla de login
+│   ├── inventory_page.py    # Page Object del catálogo de productos
+│   └── cart_page.py         # Page Object del carrito de compras
+├── tests/
+│   ├── __init__.py
+│   ├── test_login.py        # Tests de login y escenarios parametrizados
+│   ├── test_catalog.py      # Tests de verificación del catálogo
+│   ├── test_cart.py         # Tests de interacción con el carrito
+│   └── test_e2e.py          # Test de flujo completo end-to-end
+├── conftest.py              # Fixtures globales (driver, credenciales, usuario_logueado)
+├── pytest.ini               # Configuración de pytest y marcadores personalizados
+├── requirements.txt         # Dependencias del proyecto
+├── .gitignore
+└── README.md
+```
 
-* **Linux (Ubuntu / Debian):**
-  ```bash
-  sudo apt update
-  sudo apt install python3 python3-pip firefox
-  ```
-* **macOS:**
-  ```bash
-  brew install python firefox
-  ```
+---
 
-#### 2. Clonar el repositorio
+## 🛠️ Tecnologías Utilizadas
+
+- **[Python 3](https://www.python.org/):** lenguaje principal del proyecto.
+- **[Selenium WebDriver 4+](https://www.selenium.dev/):** automatización de navegador, locators centralizados y esperas explícitas (`WebDriverWait` + `expected_conditions`).
+- **[pytest](https://docs.pytest.org/):** framework de pruebas, fixtures con scope apropiado, parametrización y marcadores.
+- **[pytest-html](https://pytest-html.readthedocs.io/):** generación de reportes HTML autocontenidos.
+- **Google Chrome + Selenium Manager:** ejecución automatizada en Chrome (Selenium Manager descarga y gestiona ChromeDriver automáticamente).
+
+---
+
+## ⚙️ Instalación y Configuración
+
+### 1. Requisitos previos
+Asegurate de tener instalado **Python 3.10+** y **Google Chrome**.
+
+### 2. Clonar el repositorio
 ```bash
 git clone https://github.com/lubari/pre-entrega-automation-testing-ana-lubari.git
 cd pre-entrega-automation-testing-ana-lubari
 ```
 
-#### 3. Instalar dependencias de Python
+### 3. Crear entorno virtual (recomendado)
 ```bash
-pip install selenium pytest pytest-html
-```
-*(En Linux si recibes restricción de sistema):*
-```bash
-pip install selenium pytest pytest-html --break-system-packages
+python3 -m venv .venv
+source .venv/bin/activate
 ```
 
-#### 4. WebDriver (GeckoDriver para Firefox)
-> **Nota:** Gracias a Selenium 4+ (*Selenium Manager*), **GeckoDriver** se descarga y administra automáticamente. Solo se requiere tener instalado el navegador Firefox.
+### 4. Instalar dependencias
+```bash
+pip install -r requirements.txt
+```
+*(Si instalás a nivel de sistema en Linux sin entorno virtual, agregá `--break-system-packages`).*
+
+> **Modo headless:** para correr Chrome sin interfaz gráfica, descomentá las opciones `--headless=new` y `--window-size=1920,1080` dentro de `conftest.py`.
 
 ---
 
-### 🚀 Ejecutar tests
+## 🚀 Ejecución de Tests
 
-Para ejecutar las pruebas en modo detallado y generar el reporte HTML:
-
+### Ejecutar toda la suite
 ```bash
-pytest tests/test_saucedemo.py -v --html=reporte.html
+pytest -v
+```
+
+### Ejecutar por archivo o test individual
+```bash
+# Por archivo
+pytest tests/test_login.py -v
+pytest tests/test_catalog.py -v
+pytest tests/test_cart.py -v
+pytest tests/test_e2e.py -v
+
+# Test individual
+pytest tests/test_login.py::test_login_exitoso_credenciales_validas -v
+```
+
+### Ejecutar por marcadores
+```bash
+# Ver todos los marcadores configurados
+pytest --markers
+
+# Tests críticos (smoke)
+pytest -m smoke -v
+
+# Suite de regresión
+pytest -m regression -v
+
+# Por módulo funcional
+pytest -m login -v
+pytest -m catalog -v
+pytest -m cart -v
+pytest -m e2e -v
 ```
 
 ---
 
-### 📊 Ver reporte
+## 📊 Reporte HTML
 
-Para abrir el reporte generado en el navegador predeterminado:
-
-```bash
-xdg-open reporte.html
-```
-
-o levantando un servidor local HTTP:
+Para ejecutar la suite completa y generar un reporte HTML autocontenido:
 
 ```bash
-python3 -m http.server 8000
+pytest --html=reporte_pom.html --self-contained-html -v
 ```
-*(luego ingresar a `http://localhost:8000/reporte.html` en el navegador)*.
+
+Para abrirlo en el navegador (Linux):
+```bash
+xdg-open reporte_pom.html
+```
 
 ---
-👤 Autor
-Ana Victoria Lubari
 
-📝 Notas
-Este proyecto fue desarrollado como pre-entrega para el curso de Automatización de Testing.
-Todas las pruebas están diseñadas para funcionar con el sitio web SauceDemo en su versión actual.
+## 🧩 Fixtures y Marcadores
+
+### Fixtures principales (`conftest.py`)
+- `driver` (`scope="function"`): instancia limpia de Chrome optimizada por test con cierre garantizado (`try/finally`).
+- `usuario_logueado` (`scope="function"`): inicia sesión con `standard_user` y retorna el `driver` en la página de inventario.
+- `credenciales_validas` (`scope="session"`): usuarios válidos parametrizados de SauceDemo.
+- `credenciales_invalidas` (`scope="session"`): combinaciones inválidas para validar mensajes de error.
+- `usuario_bloqueado` (`scope="session"`): credenciales de `locked_out_user`.
+
+### Marcadores (`pytest.ini`)
+- `smoke`: tests críticos de verificación rápida.
+- `regression`: tests completos de regresión.
+- `login`: pruebas de autenticación.
+- `catalog`: pruebas del catálogo de productos.
+- `cart`: pruebas del carrito de compras.
+- `e2e`: flujos completos end-to-end.
+
+---
+
+## 👤 Autor
+
+**Ana Victoria Lubari**
+
+Proyecto desarrollado para el curso de Automatización de Testing utilizando Page Object Model (POM) sobre SauceDemo.

@@ -218,3 +218,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Automation Testing / Reports
+__pycache__/
+*.pyc
+.pytest_cache/
+screenshots/
+*.html
+assets/
+
