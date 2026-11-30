@@ -226,4 +226,8 @@ __pycache__/
 screenshots/
 *.html
 assets/
+reports/*
+!reports/.gitkeep
+logs/*
+!logs/.gitkeep
 
