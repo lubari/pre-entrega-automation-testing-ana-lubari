@@ -94,6 +94,11 @@ class InventoryPage:
         self.agregar_producto(nombre)
         return nombre
 
+    def agregar_producto_por_xpath(self, xpath_boton):
+        """Agrega un producto al carrito usando el XPath del botón y retorna self."""
+        self.wait.until(EC.element_to_be_clickable((By.XPATH, xpath_boton))).click()
+        return self
+
     def obtener_contador_carrito(self):
         """Retorna el texto del contador de ítems del carrito."""
         return self.wait.until(

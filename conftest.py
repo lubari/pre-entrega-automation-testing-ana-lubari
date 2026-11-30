@@ -26,6 +26,7 @@ def driver():
     service = Service()
     driver_instance = webdriver.Chrome(service=service, options=chrome_options)
     driver_instance.implicitly_wait(5)
+    driver_instance.set_page_load_timeout(25)
 
     try:
         yield driver_instance
